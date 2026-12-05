@@ -4,6 +4,20 @@ A support desk for customers, agents, and administrators. Customers open tickets
 
 Website: https://imrandev.bd
 
+## Features
+
+- **Keyword priority.** When smart routing is on, these words raise priority even if a saved rule is turned off:
+- **Anger and SLA.** Auto-escalate fires when priority is urgent, the SLA due time is in the past, or the thread contains .
+- **Macros.** Each macro belongs to a topic. On an agent ticket, the desk suggests the active macro for that topic. Applying it inserts a public message. Placeholders }"}, }"}, and }"} are filled in first.
+- **Permissions.** Roles and permissions are rows in the database. Staff can work the queue, macros, and rules. Staff cannot edit roles or delete users. Customers only see their own public thread.
+- **Job queue.** Jobs live in SQLite. `npm run jobs` drains pending work, and the admin jobs page runs the same function. There is no Redis. A future model reply would be another handler in that runner.
+- **Audit and export.** Sign-ins, routing decisions, status changes, and settings edits land in the audit log. The queue can be downloaded as CSV. Notifications stay inside the app.
+- **Refund acknowledgement.** Hello {{name}},\n\nI am looking at ticket {{ticket}} about “{{subject}}”. Refund requests are reviewed against the original charge before we send funds back. I will confirm the amount and the payment method in this thread.\n\nThank you,\nSupport
+- **Outage acknowledgement.** Hello {{name}},\n\nTicket {{ticket}} is with the on-call engineer. We have marked “{{subject}}” as an outage and will post the next fact here as soon as we have it, including whether the impact is still spreading.\n\nThank you,\nSupport
+- **Access reset.** Hello {{name}},\n\nI can help with the access problem on ticket {{ticket}}. Reply with the email on the account and whether you still have a recovery code. Do not send a password in this thread.\n\nThank you,\nSupport
+- **General follow-up.** Hello {{name}},\n\nThanks for the detail on ticket {{ticket}}. I have read “{{subject}}” and I will reply with the next step, or with the question I still need answered.\n\nThank you,\nSupport
+- **Ticket escalated.** Checkout API is down for EU cards needs a person (urgent priority).
+
 ## Stack
 
 Next.js 15 App Router, TypeScript, Tailwind CSS, ESLint, Prisma with SQLite, bcryptjs password hashes, and jose JWTs stored in an httpOnly cookie. Roles and permissions live in the database. Middleware protects `/app` and `/admin`.
