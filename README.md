@@ -2,6 +2,8 @@
 
 A support desk for customers, agents, and administrators. Customers open tickets and reply in a thread. The system suggests a macro, routes by topic, and escalates to a person when priority is urgent, anger keywords show up, or the SLA clock runs out. Routing runs through a `Job` table so a future language model can use the same queue. No paid APIs. No Redis.
 
+Website: https://imrandev.bd
+
 ## Stack
 
 Next.js 15 App Router, TypeScript, Tailwind CSS, ESLint, Prisma with SQLite, bcryptjs password hashes, and jose JWTs stored in an httpOnly cookie. Roles and permissions live in the database. Middleware protects `/app` and `/admin`.
