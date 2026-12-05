@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  name            String
+  roleId          String
+  role            Role      @relation(fields: [roleId], references: [id])
+  active          Boolean   @default(true)
+  sessionVersion  Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  customerProfile CustomerProfile?
+  ticketsOpened   Ticket[]  @relation("TicketCustomer")
+  ticketsAssigned Ticket[]  @relation("TicketAssignee")
+  messages        TicketMessage[]
+  notifications   Notification[]
+  auditLogs       AuditLog[]
+  mediaAssets     MediaAsset[]
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  description String
+  system      Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  permissions Permission[] @relation("RolePermissions")
+  users       User[]
+}
+
+model Permission {
+  id          String @id @default(cuid())
+  key         String @unique
+  description String
+  roles       Role[] @relation("RolePermissions")
+}
+
+model CustomerProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   String?
+  phone     String?
+  timezone  String   @default("UTC")
+  updatedAt DateTime @updatedAt
+}
+
+model Ticket {
+  id         String          @id @default(cuid())
+  number     Int             @unique
+  subject    String
+  topic      String
+  priority   String
+  status     String
+  slaDueAt   DateTime
+  customerId String
+  customer   User            @relation("TicketCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  assigneeId String?
+  assignee   User?           @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  messages   TicketMessage[]
+
+  @@index([status])
+  @@index([topic])
+  @@index([priority])
+  @@index([customerId])
+  @@index([assigneeId])
+  @@index([slaDueAt])
+}
+
+model TicketMessage {
+  id           String   @id @default(cuid())
+  ticketId     String
+  ticket       Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  body         String
+  authorId     String
+  author       User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  internalNote Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([ticketId])
+  @@index([authorId])
+}
+
+model Macro {
+  id        String   @id @default(cuid())
+  title     String   @unique
+  topic     String
+  body      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([topic])
+}
+
+model EscalationRule {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  keyword        String
+  targetPriority String
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  href      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  meta      String?
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  filename     String
+  mimeType     String
+  url          String
+  size         Int
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String
+  content     String
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  company   String?
+  subject   String
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Testimonial {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  role      String
+  company   String
+  quote     String
+  published Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+model PricingPlan {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  priceCents  Int
+  interval    String
+  description String
+  features    String
+  highlighted Boolean @default(false)
+  sortOrder   Int     @default(0)
+}
+
+model Job {
+  id         String    @id @default(cuid())
+  type       String
+  payload    String
+  status     String    @default("pending")
+  attempts   Int       @default(0)
+  lastError  String?
+  runAt      DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  @@index([status, runAt])
+  @@index([type])
+}
